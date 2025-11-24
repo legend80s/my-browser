@@ -1,3 +1,5 @@
+/** @import { ICard } from "./type" */
+
 // @ts-check
 // 收集调试信息
 function collectDebugInfo() {
@@ -199,7 +201,6 @@ function createCards(debugInfo) {
     {
       displayName: "CSS 像素",
       attributeName: "window.innerWidth|innerHeight / window.devicePixelRatio",
-      width: window.innerWidth,
       value: `${
         debugInfo.viewport.width / debugInfo.viewport.devicePixelRatio
       } × ${debugInfo.viewport.height / debugInfo.viewport.devicePixelRatio}`,
@@ -311,6 +312,7 @@ function createCards(debugInfo) {
   const performanceCard = createCard("⚡ 性能信息", performanceItems)
 
   // 网络信息卡片
+  /** @type {ICard[]} */
   const networkItems = [
     {
       displayName: "在线状态",
@@ -422,14 +424,17 @@ function createCards(debugInfo) {
     networkCard,
     featuresCard,
     storageCard,
-  ].forEach(card => cardsContainer.appendChild(card))
+  ].forEach(card =>
+    // @ts-expect-error
+    cardsContainer.appendChild(card),
+  )
 }
 
 // 创建单个卡片
 /**
  *
  * @param {string} title
- * @param {*} items
+ * @param {ICard[]} items
  * @returns
  */
 function createCard(title, items) {
@@ -472,14 +477,21 @@ function createCard(title, items) {
 }
 
 // 显示提示信息
+/**
+ *
+ * @param {string} message
+ */
 function showToast(message) {
   const toast = document.getElementById("toast")
   const toastMessage = document.getElementById("toastMessage")
 
+  // @ts-expect-error
   toastMessage.textContent = message
+  // @ts-expect-error
   toast.classList.add("show")
 
   setTimeout(() => {
+    // @ts-expect-error
     toast.classList.remove("show")
   }, 3000)
 }
@@ -506,24 +518,30 @@ function init() {
   createCards(debugInfo)
 
   // 绑定事件
+  // @ts-expect-error
   document.getElementById("refreshBtn").addEventListener("click", () => {
     const debugInfo = collectDebugInfo()
     createCards(debugInfo)
     showToast("调试信息已刷新！")
   })
 
+  // @ts-expect-error
   document.getElementById("exportBtn").addEventListener("click", copyAllInfo)
 
   // 搜索功能
+  // @ts-expect-error
   document.getElementById("searchInput").addEventListener("input", e => {
+    // @ts-expect-error
     const searchTerm = e.target.value.toLowerCase()
     const cards = document.querySelectorAll(".card")
 
     cards.forEach(card => {
       const cardText = card.textContent.toLowerCase()
       if (cardText.includes(searchTerm)) {
+        // @ts-expect-error
         card.style.display = "block"
       } else {
+        // @ts-expect-error
         card.style.display = "none"
       }
     })
