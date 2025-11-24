@@ -23,6 +23,8 @@
         --dark-color: #212529;
         --light-color: #f8f9fa;
         --gray-color: #6c757d;
+        --text-color: #2b2d42;
+        --light-bg: #f8f9fa;
         --border-radius: 8px;
         --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         --transition: all 0.3s ease;
@@ -41,6 +43,8 @@
         line-height: 1.6;
         min-height: 100vh;
         padding: 20px;
+
+        font-size: clamp(16px, 1.11719vw, 36px);
       }
 
       .container {
@@ -61,8 +65,12 @@
       }
 
       .subtitle {
-        font-size: 1.1rem;
+        font-size: 1.2rem;
         opacity: 0.9;
+        margin-bottom: 20px;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
       }
 
       .controls {
@@ -308,6 +316,55 @@
           font-size: 2rem;
         }
       }
+
+      .privacy-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 10px 20px;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+
+      .privacy-notice {
+        background: rgba(255, 255, 255, 0.15);
+        padding: 15px;
+        border-radius: 10px;
+        max-width: 600px;
+        margin: 0 auto;
+        backdrop-filter: blur(10px);
+        border-left: 4px solid #4caf50;
+      }
+
+      .security-guarantee {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px 25px;
+        border-radius: 10px;
+        max-width: 700px;
+        margin: 0 auto;
+        backdrop-filter: blur(10px);
+      }
+
+      .lock-icon {
+        font-size: 1.5rem;
+      }
+
+      .security-text {
+        text-align: left;
+      }
+
+      code {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9em;
+      }
     </style>
   </head>
   <body>
@@ -315,6 +372,23 @@
       <header>
         <h1>系统调试信息</h1>
         <p class="subtitle">全面展示浏览器、设备和系统信息，方便开发者调试</p>
+        <div class="privacy-badge">
+          🔒 100% Local Execution · No Server Communication
+        </div>
+
+        <div class="privacy-notice">
+          <strong>Privacy First:</strong> This tool runs entirely in your
+          browser. No data is sent to any server - all processing happens
+          locally.
+        </div>
+
+        <div class="security-guarantee">
+          <span class="lock-icon">🔐</span>
+          <span class="security-text">
+            <strong>100% Client-Side:</strong> All analysis executes locally in
+            your browser. Zero data transmission - your privacy is protected.
+          </span>
+        </div>
       </header>
 
       <div class="controls">
