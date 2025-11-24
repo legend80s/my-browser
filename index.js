@@ -150,6 +150,28 @@ function createCards(debugInfo) {
     },
   ]);
 
+  // 视口信息卡片
+  const viewportCard = createCard("📐 视口信息", [
+    {
+      displayName: "视口尺寸",
+      attributeName: "window.innerWidth/innerHeight",
+      value: `${debugInfo.viewport.width} × ${debugInfo.viewport.height}`,
+    },
+    {
+      displayName: "设备像素比",
+      attributeName: "window.devicePixelRatio",
+      value: debugInfo.viewport.devicePixelRatio,
+    },
+    {
+      displayName: "CSS 像素",
+      attributeName: "window.innerWidth|innerHeight / window.devicePixelRatio",
+      width: window.innerWidth,
+      value: `${
+        debugInfo.viewport.width / debugInfo.viewport.devicePixelRatio
+      } × ${debugInfo.viewport.height / debugInfo.viewport.devicePixelRatio}`,
+    },
+  ]);
+
   // 屏幕信息卡片
   const screenCard = createCard("📱 屏幕信息", [
     {
@@ -171,28 +193,6 @@ function createCards(debugInfo) {
       displayName: "像素深度",
       attributeName: "screen.pixelDepth",
       value: `${debugInfo.screen.pixelDepth} 位`,
-    },
-  ]);
-
-  // 视口信息卡片
-  const viewportCard = createCard("📐 视口信息", [
-    {
-      displayName: "视口尺寸",
-      attributeName: "window.innerWidth/innerHeight",
-      value: `${debugInfo.viewport.width} × ${debugInfo.viewport.height}`,
-    },
-    {
-      displayName: "设备像素比",
-      attributeName: "window.devicePixelRatio",
-      value: debugInfo.viewport.devicePixelRatio,
-    },
-    {
-      displayName: "CSS 像素",
-      attributeName: "window.innerWidth|innerHeight / window.devicePixelRatio",
-      width: window.innerWidth,
-      value: `${
-        debugInfo.viewport.width / debugInfo.viewport.devicePixelRatio
-      } × ${debugInfo.viewport.height / debugInfo.viewport.devicePixelRatio}`,
     },
   ]);
 
@@ -375,8 +375,8 @@ function createCards(debugInfo) {
   // 将所有卡片添加到容器
   [
     browserCard,
-    screenCard,
     viewportCard,
+    screenCard,
     locationCard,
     performanceCard,
     networkCard,
@@ -386,17 +386,25 @@ function createCards(debugInfo) {
 }
 
 // 创建单个卡片
+/**
+ *
+ * @param {string} title
+ * @param {*} items
+ * @returns
+ */
 function createCard(title, items) {
   const card = document.createElement("div");
   card.className = "card";
 
+  const [icon, text] = title.split(" ");
+
   let cardHTML = `
-                <div class="card-header">
-                    <h2>${title}</h2>
-                    <div class="card-icon">${title.split(" ")[0]}</div>
-                </div>
-                <div class="card-body">
-            `;
+    <div class="card-header">
+        <h2>${text}</h2>
+        <div class="card-icon">${icon}</div>
+    </div>
+    <div class="card-body">
+  `;
 
   items.forEach((item) => {
     const badgeHTML = item.badge
