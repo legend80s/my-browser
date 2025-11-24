@@ -352,15 +352,6 @@ function copyAllInfo() {
     });
 }
 
-// 显示JSON模态框
-function showJsonModal() {
-  const debugInfo = collectDebugInfo();
-  const jsonString = JSON.stringify(debugInfo, null, 2);
-
-  document.getElementById("jsonContent").textContent = jsonString;
-  document.getElementById("jsonModal").style.display = "flex";
-}
-
 // 初始化页面
 function init() {
   const debugInfo = collectDebugInfo();
@@ -374,16 +365,6 @@ function init() {
   });
 
   document.getElementById("exportBtn").addEventListener("click", copyAllInfo);
-
-  document.querySelector(".close-modal").addEventListener("click", () => {
-    document.getElementById("jsonModal").style.display = "none";
-  });
-
-  document.getElementById("jsonModal").addEventListener("click", (e) => {
-    if (e.target === document.getElementById("jsonModal")) {
-      document.getElementById("jsonModal").style.display = "none";
-    }
-  });
 
   // 搜索功能
   document.getElementById("searchInput").addEventListener("input", (e) => {
@@ -399,9 +380,6 @@ function init() {
       }
     });
   });
-
-  // 双击body显示JSON模态框
-  document.body.addEventListener("dblclick", showJsonModal);
 }
 
 // 页面加载完成后初始化
