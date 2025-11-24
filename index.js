@@ -106,16 +106,36 @@ function collectDebugInfo() {
 }
 
 // 创建卡片
+/**
+ *
+ * @param {ReturnType<typeof collectDebugInfo>} debugInfo
+ */
 function createCards(debugInfo) {
   const cardsContainer = document.getElementById("cardsContainer");
   cardsContainer.innerHTML = "";
 
   // 浏览器信息卡片
   const browserCard = createCard("🌐 浏览器信息", [
-    { displayName: "User Agent", attributeName: "navigator.userAgent", value: debugInfo.userAgent },
-    { displayName: "平台", attributeName: "navigator.platform", value: debugInfo.platform },
-    { displayName: "语言", attributeName: "navigator.language", value: debugInfo.language },
-    { displayName: "支持语言", attributeName: "navigator.languages", value: debugInfo.languages.join(", ") },
+    {
+      displayName: "User Agent",
+      attributeName: "navigator.userAgent",
+      value: debugInfo.userAgent,
+    },
+    {
+      displayName: "平台",
+      attributeName: "navigator.platform",
+      value: debugInfo.platform,
+    },
+    {
+      displayName: "语言",
+      attributeName: "navigator.language",
+      value: debugInfo.language,
+    },
+    {
+      displayName: "支持语言",
+      attributeName: "navigator.languages",
+      value: debugInfo.languages.join(", "),
+    },
     {
       displayName: "Cookie 支持",
       attributeName: "navigator.cookieEnabled",
@@ -142,8 +162,16 @@ function createCards(debugInfo) {
       attributeName: "screen.availWidth/availHeight",
       value: `${debugInfo.screen.availWidth} × ${debugInfo.screen.availHeight}`,
     },
-    { displayName: "颜色深度", attributeName: "screen.colorDepth", value: `${debugInfo.screen.colorDepth} 位` },
-    { displayName: "像素深度", attributeName: "screen.pixelDepth", value: `${debugInfo.screen.pixelDepth} 位` },
+    {
+      displayName: "颜色深度",
+      attributeName: "screen.colorDepth",
+      value: `${debugInfo.screen.colorDepth} 位`,
+    },
+    {
+      displayName: "像素深度",
+      attributeName: "screen.pixelDepth",
+      value: `${debugInfo.screen.pixelDepth} 位`,
+    },
   ]);
 
   // 视口信息卡片
@@ -153,25 +181,53 @@ function createCards(debugInfo) {
       attributeName: "window.innerWidth/innerHeight",
       value: `${debugInfo.viewport.width} × ${debugInfo.viewport.height}`,
     },
-    { displayName: "设备像素比", attributeName: "window.devicePixelRatio", value: debugInfo.viewport.devicePixelRatio },
     {
-      displayName: "CSS像素",
+      displayName: "设备像素比",
+      attributeName: "window.devicePixelRatio",
+      value: debugInfo.viewport.devicePixelRatio,
+    },
+    {
+      displayName: "CSS 像素",
+      attributeName: "window.innerWidth|innerHeight / window.devicePixelRatio",
+      width: window.innerWidth,
       value: `${
         debugInfo.viewport.width / debugInfo.viewport.devicePixelRatio
-      } × ${
-        debugInfo.viewport.height / debugInfo.viewport.devicePixelRatio
-      }`,
+      } × ${debugInfo.viewport.height / debugInfo.viewport.devicePixelRatio}`,
     },
   ]);
 
   // 网址信息卡片
   const locationCard = createCard("🔗 网址信息", [
-    { displayName: "完整URL", attributeName: "window.location.href", value: debugInfo.location.href },
-    { displayName: "协议", attributeName: "window.location.protocol", value: debugInfo.location.protocol },
-    { displayName: "主机", attributeName: "window.location.host", value: debugInfo.location.host },
-    { displayName: "路径", attributeName: "window.location.pathname", value: debugInfo.location.pathname },
-    { displayName: "查询参数", attributeName: "window.location.search", value: debugInfo.location.search || "无" },
-    { displayName: "哈希", attributeName: "window.location.hash", value: debugInfo.location.hash || "无" },
+    {
+      displayName: "完整URL",
+      attributeName: "window.location.href",
+      value: debugInfo.location.href,
+    },
+    {
+      displayName: "协议",
+      attributeName: "window.location.protocol",
+      value: debugInfo.location.protocol,
+    },
+    {
+      displayName: "主机",
+      attributeName: "window.location.host",
+      value: debugInfo.location.host,
+    },
+    {
+      displayName: "路径",
+      attributeName: "window.location.pathname",
+      value: debugInfo.location.pathname,
+    },
+    {
+      displayName: "查询参数",
+      attributeName: "window.location.search",
+      value: debugInfo.location.search || "无",
+    },
+    {
+      displayName: "哈希",
+      attributeName: "window.location.hash",
+      value: debugInfo.location.hash || "无",
+    },
   ]);
 
   // 性能信息卡片
@@ -180,7 +236,11 @@ function createCards(debugInfo) {
     const timing = debugInfo.performance.timing;
     const loadTime = timing.loadEventEnd - timing.navigationStart;
     performanceItems.push(
-      { displayName: "页面加载时间", attributeName: "performance.timing", value: `${loadTime} ms` },
+      {
+        displayName: "页面加载时间",
+        attributeName: "performance.timing",
+        value: `${loadTime} ms`,
+      },
       {
         displayName: "DOM完成时间",
         attributeName: "performance.timing.domComplete",
@@ -224,9 +284,21 @@ function createCards(debugInfo) {
   if (debugInfo.network.connection) {
     const conn = debugInfo.network.connection;
     networkItems.push(
-      { displayName: "连接类型", attributeName: "navigator.connection.effectiveType", value: conn.effectiveType },
-      { displayName: "下行速度", attributeName: "navigator.connection.downlink", value: conn.downlink },
-      { displayName: "往返时间", attributeName: "navigator.connection.rtt", value: conn.rtt },
+      {
+        displayName: "连接类型",
+        attributeName: "navigator.connection.effectiveType",
+        value: conn.effectiveType,
+      },
+      {
+        displayName: "下行速度",
+        attributeName: "navigator.connection.downlink",
+        value: conn.downlink,
+      },
+      {
+        displayName: "往返时间",
+        attributeName: "navigator.connection.rtt",
+        value: conn.rtt,
+      },
       {
         displayName: "节省数据模式",
         attributeName: "navigator.connection.saveData",

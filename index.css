@@ -167,14 +167,10 @@ button.primary {
 
 .info-label {
   font-weight: 600;
-  color: var(--gray-color);
 }
 
 .attribute-name {
   font-size: 0.75rem;
-  font-family: "Courier New", monospace;
-  color: var(--primary-color);
-  opacity: 0.8;
   font-weight: normal;
 }
 
