@@ -112,17 +112,19 @@ function createCards(debugInfo) {
 
   // 浏览器信息卡片
   const browserCard = createCard("🌐 浏览器信息", [
-    { label: "User Agent", value: debugInfo.userAgent },
-    { label: "平台", value: debugInfo.platform },
-    { label: "语言", value: debugInfo.language },
-    { label: "支持语言", value: debugInfo.languages.join(", ") },
+    { displayName: "User Agent", attributeName: "navigator.userAgent", value: debugInfo.userAgent },
+    { displayName: "平台", attributeName: "navigator.platform", value: debugInfo.platform },
+    { displayName: "语言", attributeName: "navigator.language", value: debugInfo.language },
+    { displayName: "支持语言", attributeName: "navigator.languages", value: debugInfo.languages.join(", ") },
     {
-      label: "Cookie 支持",
+      displayName: "Cookie 支持",
+      attributeName: "navigator.cookieEnabled",
       value: debugInfo.cookieEnabled ? "是" : "否",
       badge: debugInfo.cookieEnabled ? "success" : "danger",
     },
     {
-      label: "Java 支持",
+      displayName: "Java 支持",
+      attributeName: "navigator.javaEnabled()",
       value: debugInfo.javaEnabled ? "是" : "否",
       badge: debugInfo.javaEnabled ? "success" : "danger",
     },
@@ -131,40 +133,45 @@ function createCards(debugInfo) {
   // 屏幕信息卡片
   const screenCard = createCard("📱 屏幕信息", [
     {
-      label: "屏幕尺寸",
+      displayName: "屏幕尺寸",
+      attributeName: "screen.width/height",
       value: `${debugInfo.screen.width} × ${debugInfo.screen.height}`,
     },
     {
-      label: "可用尺寸",
+      displayName: "可用尺寸",
+      attributeName: "screen.availWidth/availHeight",
       value: `${debugInfo.screen.availWidth} × ${debugInfo.screen.availHeight}`,
     },
-    { label: "颜色深度", value: `${debugInfo.screen.colorDepth} 位` },
-    { label: "像素深度", value: `${debugInfo.screen.pixelDepth} 位` },
+    { displayName: "颜色深度", attributeName: "screen.colorDepth", value: `${debugInfo.screen.colorDepth} 位` },
+    { displayName: "像素深度", attributeName: "screen.pixelDepth", value: `${debugInfo.screen.pixelDepth} 位` },
   ]);
 
   // 视口信息卡片
   const viewportCard = createCard("📐 视口信息", [
     {
-      label: "视口尺寸",
+      displayName: "视口尺寸",
+      attributeName: "window.innerWidth/innerHeight",
       value: `${debugInfo.viewport.width} × ${debugInfo.viewport.height}`,
     },
-    { label: "设备像素比", value: debugInfo.viewport.devicePixelRatio },
+    { displayName: "设备像素比", attributeName: "window.devicePixelRatio", value: debugInfo.viewport.devicePixelRatio },
     {
-      label: "CSS像素",
+      displayName: "CSS像素",
       value: `${
         debugInfo.viewport.width / debugInfo.viewport.devicePixelRatio
-      } × ${debugInfo.viewport.height / debugInfo.viewport.devicePixelRatio}`,
+      } × ${
+        debugInfo.viewport.height / debugInfo.viewport.devicePixelRatio
+      }`,
     },
   ]);
 
   // 网址信息卡片
   const locationCard = createCard("🔗 网址信息", [
-    { label: "完整URL", value: debugInfo.location.href },
-    { label: "协议", value: debugInfo.location.protocol },
-    { label: "主机", value: debugInfo.location.host },
-    { label: "路径", value: debugInfo.location.pathname },
-    { label: "查询参数", value: debugInfo.location.search || "无" },
-    { label: "哈希", value: debugInfo.location.hash || "无" },
+    { displayName: "完整URL", attributeName: "window.location.href", value: debugInfo.location.href },
+    { displayName: "协议", attributeName: "window.location.protocol", value: debugInfo.location.protocol },
+    { displayName: "主机", attributeName: "window.location.host", value: debugInfo.location.host },
+    { displayName: "路径", attributeName: "window.location.pathname", value: debugInfo.location.pathname },
+    { displayName: "查询参数", attributeName: "window.location.search", value: debugInfo.location.search || "无" },
+    { displayName: "哈希", attributeName: "window.location.hash", value: debugInfo.location.hash || "无" },
   ]);
 
   // 性能信息卡片
@@ -173,9 +180,10 @@ function createCards(debugInfo) {
     const timing = debugInfo.performance.timing;
     const loadTime = timing.loadEventEnd - timing.navigationStart;
     performanceItems.push(
-      { label: "页面加载时间", value: `${loadTime} ms` },
+      { displayName: "页面加载时间", attributeName: "performance.timing", value: `${loadTime} ms` },
       {
-        label: "DOM完成时间",
+        displayName: "DOM完成时间",
+        attributeName: "performance.timing.domComplete",
         value: `${timing.domComplete - timing.navigationStart} ms`,
       },
     );
@@ -184,15 +192,18 @@ function createCards(debugInfo) {
   if (debugInfo.performance.memory) {
     performanceItems.push(
       {
-        label: "已用内存",
+        displayName: "已用内存",
+        attributeName: "performance.memory.usedJSHeapSize",
         value: debugInfo.performance.memory.usedJSHeapSize,
       },
       {
-        label: "总内存",
+        displayName: "总内存",
+        attributeName: "performance.memory.totalJSHeapSize",
         value: debugInfo.performance.memory.totalJSHeapSize,
       },
       {
-        label: "内存限制",
+        displayName: "内存限制",
+        attributeName: "performance.memory.jsHeapSizeLimit",
         value: debugInfo.performance.memory.jsHeapSizeLimit,
       },
     );
@@ -203,7 +214,8 @@ function createCards(debugInfo) {
   // 网络信息卡片
   const networkItems = [
     {
-      label: "在线状态",
+      displayName: "在线状态",
+      attributeName: "navigator.onLine",
       value: debugInfo.network.onLine ? "在线" : "离线",
       badge: debugInfo.network.onLine ? "success" : "danger",
     },
@@ -212,11 +224,12 @@ function createCards(debugInfo) {
   if (debugInfo.network.connection) {
     const conn = debugInfo.network.connection;
     networkItems.push(
-      { label: "连接类型", value: conn.effectiveType },
-      { label: "下行速度", value: conn.downlink },
-      { label: "往返时间", value: conn.rtt },
+      { displayName: "连接类型", attributeName: "navigator.connection.effectiveType", value: conn.effectiveType },
+      { displayName: "下行速度", attributeName: "navigator.connection.downlink", value: conn.downlink },
+      { displayName: "往返时间", attributeName: "navigator.connection.rtt", value: conn.rtt },
       {
-        label: "节省数据模式",
+        displayName: "节省数据模式",
+        attributeName: "navigator.connection.saveData",
         value: conn.saveData ? "开启" : "关闭",
         badge: conn.saveData ? "warning" : "success",
       },
@@ -228,32 +241,38 @@ function createCards(debugInfo) {
   // 功能支持卡片
   const featuresCard = createCard("🔧 功能支持", [
     {
-      label: "触摸支持",
+      displayName: "触摸支持",
+      attributeName: "ontouchstart/navigator.maxTouchPoints",
       value: debugInfo.features.touch ? "是" : "否",
       badge: debugInfo.features.touch ? "success" : "danger",
     },
     {
-      label: "地理位置",
+      displayName: "地理位置",
+      attributeName: "navigator.geolocation",
       value: debugInfo.features.geolocation ? "是" : "否",
       badge: debugInfo.features.geolocation ? "success" : "danger",
     },
     {
-      label: "Service Worker",
+      displayName: "Service Worker",
+      attributeName: "navigator.serviceWorker",
       value: debugInfo.features.serviceWorker ? "是" : "否",
       badge: debugInfo.features.serviceWorker ? "success" : "danger",
     },
     {
-      label: "WebGL",
+      displayName: "WebGL",
+      attributeName: "canvas.getContext",
       value: debugInfo.features.webGL ? "是" : "否",
       badge: debugInfo.features.webGL ? "success" : "danger",
     },
     {
-      label: "WebRTC",
+      displayName: "WebRTC",
+      attributeName: "navigator.getUserMedia",
       value: debugInfo.features.webRTC ? "是" : "否",
       badge: debugInfo.features.webRTC ? "success" : "danger",
     },
     {
-      label: "WebAssembly",
+      displayName: "WebAssembly",
+      attributeName: "window.WebAssembly",
       value: debugInfo.features.webAssembly ? "是" : "否",
       badge: debugInfo.features.webAssembly ? "success" : "danger",
     },
@@ -262,17 +281,20 @@ function createCards(debugInfo) {
   // 存储信息卡片
   const storageCard = createCard("💾 存储信息", [
     {
-      label: "Local Storage",
+      displayName: "Local Storage",
+      attributeName: "window.localStorage",
       value: debugInfo.storage.localStorage ? "支持" : "不支持",
       badge: debugInfo.storage.localStorage ? "success" : "danger",
     },
     {
-      label: "Session Storage",
+      displayName: "Session Storage",
+      attributeName: "window.sessionStorage",
       value: debugInfo.storage.sessionStorage ? "支持" : "不支持",
       badge: debugInfo.storage.sessionStorage ? "success" : "danger",
     },
     {
-      label: "Cookies",
+      displayName: "Cookies",
+      attributeName: "navigator.cookieEnabled",
       value: debugInfo.storage.cookies ? "支持" : "不支持",
       badge: debugInfo.storage.cookies ? "success" : "danger",
     },
@@ -309,9 +331,15 @@ function createCard(title, items) {
       ? `<span class="badge badge-${item.badge}">${item.value}</span>`
       : `<span class="info-value">${item.value}</span>`;
 
+    // 直接使用分离的displayName和attributeName
+    let labelHTML = item.displayName;
+    if (item.attributeName) {
+      labelHTML = `${item.displayName} <span class="attribute-name">(${item.attributeName})</span>`;
+    }
+
     cardHTML += `
                     <div class="info-item">
-                        <span class="info-label">${item.label}</span>
+                        <span class="info-label">${labelHTML}</span>
                         ${badgeHTML}
                     </div>
                 `;
