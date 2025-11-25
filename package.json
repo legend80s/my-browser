@@ -1,10 +1,11 @@
 {
-  "name": "my-browser",
+  "name": "bro",
   "version": "1.0.0",
-  "description": "",
+  "description": "A comprehensive debugging tool that displays complete information about your browser such as `window.devicePixelRatio`, `window.innerWidth`, `navigator.userAgent`",
   "main": "index.js",
   "scripts": {
     "build": "rm -rf dist && mkdir dist && cp index.html index.js index.css dist/",
+    "predeploy": "pnpm build",
     "deploy": "pinme upload dist/",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
