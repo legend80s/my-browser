@@ -173,8 +173,8 @@ button.primary:hover {
 }
 
 .card-header {
-  background: hsl(var(--muted));
-  color: hsl(var(--muted-foreground));
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
   padding: 1rem 1.25rem;
   display: flex;
   justify-content: space-between;
@@ -186,12 +186,11 @@ button.primary:hover {
   font-size: 1.125rem;
   margin: 0;
   font-weight: 600;
-  color: hsl(var(--foreground));
+  color: hsl(var(--primary-foreground));
 }
 
 .card-icon {
   font-size: 1.25rem;
-  opacity: 0.7;
 }
 
 .card-body {
