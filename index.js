@@ -471,14 +471,33 @@ function createCard(title, items) {
   return card
 }
 
-// 显示提示信息
 /**
- *
- * @param {string} message
+ * @typedef {Object} ToastOptions
+ * @property {'success' | 'error'} [type] - 消息类型：'success' 或 'error'
+ * @property {number} [duration] - 显示时间（毫秒）
  */
-function showToast(message) {
+
+/**
+ * 显示提示信息
+ * @param {string} message
+ * @param {ToastOptions} [options] - 提示选项
+ */
+function showToast(message, { type, duration = 3000 } = {}) {
   const toast = document.getElementById("toast")
   const toastMessage = document.getElementById("toastMessage")
+  const toastIcon = document.getElementById("toastIcon")
+
+  // 设置图标
+  if (type === "error") {
+    // @ts-expect-error
+    toastIcon.textContent = "❌"
+  } else if (type === "success") {
+    // @ts-expect-error
+    toastIcon.textContent = "✅"
+  } else {
+    // @ts-expect-error
+    toastIcon.textContent = ""
+  }
 
   // @ts-expect-error
   toastMessage.textContent = message
@@ -488,7 +507,7 @@ function showToast(message) {
   setTimeout(() => {
     // @ts-expect-error
     toast.classList.remove("show")
-  }, 3000)
+  }, duration)
 }
 
 // 复制全部信息到剪贴板
@@ -500,13 +519,13 @@ async function copyAllInfo() {
   navigator.clipboard
     .writeText(jsonString)
     .then(() => {
-      showToast("调试信息已复制到剪贴板！")
+      showToast("调试信息已复制到剪贴板！", { type: "success" })
     })
     .catch(err => {
       console.error("复制失败:", err)
       // 显示具体的错误信息
       const errorMessage = err.message || err.toString()
-      showToast(`复制失败: ${errorMessage}`)
+      showToast(`复制失败: ${errorMessage}`, { type: "error" })
     })
 }
 
@@ -528,7 +547,7 @@ function main() {
   // 绑定事件
   // @ts-expect-error
   document.getElementById("refreshBtn").addEventListener("click", async () => {
-    showToast("调试信息已刷新！")
+    showToast("调试信息已刷新！", { type: "success" })
     setTimeout(() => {
       window.location.reload()
     }, 300)
