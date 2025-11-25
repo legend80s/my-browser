@@ -573,12 +573,15 @@ function getReliableNavigationTiming() {
   }
 
   navigationTimingEntryPromise = new Promise((resolve, reject) => {
+    let timedOut = false
     // 超时时间设置为3秒
     setTimeout(() => {
+      timedOut = true
       reject(new Error("获取 navigation duration 超时"))
     }, 3000)
 
     const checkNavigationTiming = () => {
+      console.log("checkNavigationTiming ...")
       /** @type {PerformanceNavigationTiming | undefined} */
       // @ts-expect-error
       const entry = performance.getEntriesByType("navigation")[0]
@@ -587,7 +590,9 @@ function getReliableNavigationTiming() {
         resolve(entry)
       } else {
         // 如果数据还没就绪，在下一帧检查
-        requestAnimationFrame(checkNavigationTiming)
+        if (!timedOut) {
+          requestAnimationFrame(checkNavigationTiming)
+        }
       }
     }
 
