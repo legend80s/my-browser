@@ -1,8 +1,22 @@
+// @ts-check
 /** @import { ICard } from "./type" */
 
-// @ts-check
-// 收集调试信息
-function collectDebugInfo() {
+async function collectDebugInfo() {
+  /** @type {null | { duration: -1; domComplete: -1; } | PerformanceNavigationTiming} */
+  let navigation = null
+  try {
+    // const trackedEntry =
+    // console.log("导航条目数据:", entry.duration)
+    navigation = await getReliableNavigationTiming()
+  } catch (err) {
+    console.error("无法获取导航性能数据:", err)
+
+    navigation = {
+      duration: -1,
+      domComplete: -1,
+    }
+  }
+
   const info = {
     timestamp: new Date().toISOString(),
     userAgent: navigator.userAgent,
@@ -40,24 +54,8 @@ function collectDebugInfo() {
     },
 
     performance: {
-      // 使用现代的PerformanceNavigationTiming接口替代废弃的performance.timing
-      navigation: (async () => {
-        try {
-          const entry = await getReliableNavigationTiming()
-          // console.log("导航条目数据:", entry.duration)
-          return {
-            duration: entry.duration || 0,
-            domComplete: entry.domComplete || 0,
-            domContentLoadedEventEnd: entry.domContentLoadedEventEnd || 0,
-            loadEventEnd: entry.loadEventEnd || 0,
-            // 保留旧名称以兼容后续代码
-            navigationStart: entry.startTime || 0,
-          }
-        } catch (e) {
-          console.warn("无法获取导航性能数据:", e)
-        }
-        return null
-      })(),
+      // 使用现代的 PerformanceNavigationTiming 接口替代废弃的performance.timing
+      navigation,
 
       // @ts-expect-error
       memory: performance.memory
@@ -143,7 +141,7 @@ function checkWebRTCSupport() {
 // 创建卡片
 /**
  *
- * @param {ReturnType<typeof collectDebugInfo>} debugInfo
+ * @param {Awaited<ReturnType<typeof collectDebugInfo>>} debugInfo
  */
 function createCards(debugInfo) {
   const cardsContainer = document.getElementById("cardsContainer")
@@ -267,17 +265,14 @@ function createCards(debugInfo) {
 
   // 性能信息卡片
   const performanceItems = []
+  const navigation = debugInfo.performance.navigation
 
-  // 优化的性能信息显示逻辑 - 更宽松的条件判断，确保始终显示信息
-  // 1. 尝试使用现代API
-  if (debugInfo.performance.navigation) {
-    const navigation = debugInfo.performance.navigation
-
+  if (navigation) {
     // 页面加载时间 - 放宽条件，只要有一个值就显示
     performanceItems.push({
       displayName: "页面加载时间",
       attributeName: "performance.getEntriesByType('navigation')[0].duration",
-      value: `${Math.round(navigation.duration || 0)} ms`,
+      value: `${(navigation.duration).toFixed(2)} ms`,
     })
 
     // DOM完成时间 - 放宽条件
@@ -285,7 +280,7 @@ function createCards(debugInfo) {
       displayName: "DOM完成时间",
       attributeName:
         "performance.getEntriesByType('navigation')[0].domComplete",
-      value: `${Math.round(navigation.domComplete)} ms`,
+      value: `${(navigation.domComplete).toFixed(2)} ms`,
     })
   }
 
@@ -459,7 +454,7 @@ function createCard(title, items) {
     // 直接使用分离的displayName和attributeName
     let labelHTML = item.displayName
     if (item.attributeName) {
-      labelHTML = `${item.displayName} <span class="attribute-name">(${item.attributeName})</span>`
+      labelHTML = `${item.displayName} <span class="attribute-name">${item.attributeName}</span>`
     }
 
     cardHTML += `
@@ -497,8 +492,9 @@ function showToast(message) {
 }
 
 // 复制全部信息到剪贴板
-function copyAllInfo() {
-  const debugInfo = collectDebugInfo()
+async function copyAllInfo() {
+  const debugInfo = await collectDebugInfo()
+
   const jsonString = JSON.stringify(debugInfo, null, 2)
 
   navigator.clipboard
@@ -512,17 +508,28 @@ function copyAllInfo() {
     })
 }
 
-// 初始化页面
-function init() {
-  const debugInfo = collectDebugInfo()
+async function fillCards() {
+  const debugInfo = await collectDebugInfo()
+
+  console.log(
+    "[fillCards] performance.navigation:",
+    debugInfo.performance.navigation,
+  )
+
   createCards(debugInfo)
+}
+
+// 初始化页面
+function main() {
+  fillCards()
 
   // 绑定事件
   // @ts-expect-error
-  document.getElementById("refreshBtn").addEventListener("click", () => {
-    const debugInfo = collectDebugInfo()
-    createCards(debugInfo)
+  document.getElementById("refreshBtn").addEventListener("click", async () => {
     showToast("调试信息已刷新！")
+    setTimeout(() => {
+      window.location.reload()
+    }, 300)
   })
 
   // @ts-expect-error
@@ -549,54 +556,23 @@ function init() {
 }
 
 // 页面加载完成后初始化
-window.addEventListener("load", init)
+window.addEventListener("load", main)
 
-window.addEventListener("load", () => {
-  const navigationEntry = performance.getEntriesByType("navigation")[0]
-  console.log(
-    "页面加载完成耗时1:",
-    navigationEntry.duration,
-    document.readyState,
-  )
-
-  setTimeout(() => {
-    console.log(
-      "页面加载完成耗时 after 100ms:",
-      navigationEntry.duration,
-      document.readyState,
-    )
-  }, 100)
-
-  setTimeout(() => {
-    console.log(
-      "页面加载完成耗时 after 1000ms:",
-      navigationEntry.duration,
-      document.readyState,
-    )
-  }, 1000)
-
-  setTimeout(() => {
-    console.log(
-      "页面加载完成耗时 after 3000ms:",
-      navigationEntry.duration,
-      document.readyState,
-    )
-  }, 3000)
-
-  requestAnimationFrame(() => {
-    console.log(
-      "页面加载完成耗时 using requestAnimationFrame:",
-      navigationEntry.duration,
-      document.readyState,
-    )
-  })
-})
+/**
+ * 缓存 navigationTimingEntryPromise，避免重复请求。
+ * @type {Promise<PerformanceNavigationTiming> | null}
+ */
+let navigationTimingEntryPromise = null
 
 /**
  * @returns {Promise<PerformanceNavigationTiming>}
  */
 function getReliableNavigationTiming() {
-  return new Promise((resolve, reject) => {
+  if (navigationTimingEntryPromise) {
+    return navigationTimingEntryPromise
+  }
+
+  navigationTimingEntryPromise = new Promise((resolve, reject) => {
     // 超时时间设置为3秒
     setTimeout(() => {
       reject(new Error("获取 navigation duration 超时"))
@@ -615,11 +591,8 @@ function getReliableNavigationTiming() {
       }
     }
 
-    window.addEventListener("load", checkNavigationTiming)
+    checkNavigationTiming()
   })
-}
 
-// 使用方式
-getReliableNavigationTiming().then(entry => {
-  console.log("可靠的加载时间:", entry.duration)
-})
+  return navigationTimingEntryPromise
+}
