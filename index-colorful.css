@@ -186,14 +186,6 @@ button.primary {
   border-radius: 0.25rem;
 }
 
-.badge {
-  display: inline-block;
-  padding: 0.1875rem 0.5rem;
-  border-radius: 1.25rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
 .badge-success {
   background-color: rgba(76, 201, 240, 0.2);
   color: #4cc9f0;

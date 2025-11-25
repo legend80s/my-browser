@@ -235,15 +235,6 @@ button.primary:hover {
   color: hsl(var(--accent-foreground));
 }
 
-.badge {
-  display: inline-block;
-  padding: 0.25rem 0.5rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1;
-}
-
 .badge-success {
   background: hsl(var(--success) / 0.1);
   color: hsl(var(--success));

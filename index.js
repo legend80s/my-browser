@@ -197,11 +197,11 @@ function createCards(debugInfo) {
       value: debugInfo.viewport.devicePixelRatio,
     },
     {
-      displayName: "CSS 像素",
-      attributeName: "window.innerWidth|innerHeight / window.devicePixelRatio",
+      displayName: "物理像素",
+      attributeName: "innerWidth × devicePixelRatio",
       value: `${
-        debugInfo.viewport.width / debugInfo.viewport.devicePixelRatio
-      } × ${debugInfo.viewport.height / debugInfo.viewport.devicePixelRatio}`,
+        debugInfo.viewport.width * debugInfo.viewport.devicePixelRatio
+      } `,
     },
   ])
 
