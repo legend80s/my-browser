@@ -4,7 +4,7 @@
   "description": "A comprehensive debugging tool that displays complete information about your browser such as `window.devicePixelRatio`, `window.innerWidth`, `navigator.userAgent`",
   "main": "index.js",
   "scripts": {
-    "build": "rm -rf dist && mkdir dist && cp index.html index.js index.css dist/",
+    "build": "rm -rf dist && mkdir dist && cp index.html index.js index.css index-colorful.css common.css dist/",
     "predeploy": "pnpm build",
     "deploy": "pinme upload dist/",
     "test": "echo \"Error: no test specified\" && exit 1"
