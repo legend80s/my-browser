@@ -504,7 +504,9 @@ async function copyAllInfo() {
     })
     .catch(err => {
       console.error("复制失败:", err)
-      showToast("复制失败，请手动复制")
+      // 显示具体的错误信息
+      const errorMessage = err.message || err.toString()
+      showToast(`复制失败: ${errorMessage}`)
     })
 }
 
