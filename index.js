@@ -513,20 +513,52 @@ function showToast(message, { type, duration = 3000 } = {}) {
 // 复制全部信息到剪贴板
 async function copyAllInfo() {
   const debugInfo = await collectDebugInfo()
-
   const jsonString = JSON.stringify(debugInfo, null, 2)
 
-  navigator.clipboard
-    .writeText(jsonString)
-    .then(() => {
+  // 优先使用现代 Clipboard API
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(jsonString)
+      showToast("调试信息已复制到剪贴板", { type: "success" })
+      return
+    } catch (err) {
+      console.warn("Clipboard API 失败，尝试备用方法:", err)
+    }
+  }
+
+  // 备用方法：使用 execCommand
+  try {
+    const textArea = document.createElement("textarea")
+    textArea.value = jsonString
+    textArea.style.position = "fixed"
+    textArea.style.left = "-999999px"
+    textArea.style.top = "-999999px"
+    document.body.appendChild(textArea)
+    textArea.focus()
+    textArea.select()
+
+    const successful = document.execCommand("copy")
+    document.body.removeChild(textArea)
+
+    if (successful) {
       showToast("调试信息已复制到剪贴板！", { type: "success" })
+    } else {
+      throw new Error("execCommand 复制失败")
+    }
+  } catch (err) {
+    console.error("所有复制方法都失败:", err)
+    // 显示友好的错误提示，并提供手动复制选项
+    // @ts-expect-error
+    const errorMessage = err.message || "浏览器不支持自动复制"
+    showToast(`复制失败: ${errorMessage}，请手动选择文本复制`, {
+      type: "error",
+      duration: 5000,
     })
-    .catch(err => {
-      console.error("复制失败:", err)
-      // 显示具体的错误信息
-      const errorMessage = err.message || err.toString()
-      showToast(`复制失败: ${errorMessage}`, { type: "error" })
-    })
+
+    setTimeout(() => {
+      prompt("请自行 `Ctrl + X` 复制以下文本:", jsonString)
+    }, 300)
+  }
 }
 
 async function fillCards() {
@@ -540,11 +572,50 @@ async function fillCards() {
   createCards(debugInfo)
 }
 
+// 主题切换功能
+function toggleTheme() {
+  /** @type {HTMLStyleElement} */
+  // @ts-expect-error
+  const themeStylesheet = document.getElementById("theme-stylesheet")
+  const currentTheme = themeStylesheet.getAttribute("href")
+
+  if (currentTheme === "index-colorful.css") {
+    // 切换到shadcn主题
+    themeStylesheet.setAttribute("href", "index.css")
+    localStorage.setItem("theme", "shadcn")
+    showToast("已切换到 shadcn 主题", { type: "success" })
+  } else {
+    // 切换到默认渐变主题
+    themeStylesheet.setAttribute("href", "index-colorful.css")
+    localStorage.setItem("theme", "colorful")
+    showToast("已切换到渐变主题", { type: "success" })
+  }
+}
+
+// 初始化主题
+function initTheme() {
+  const savedTheme = localStorage.getItem("theme")
+  /** @type {HTMLStyleElement} */
+  // @ts-expect-error
+  const themeStylesheet = document.getElementById("theme-stylesheet")
+
+  if (savedTheme === "shadcn") {
+    themeStylesheet.setAttribute("href", "index.css")
+  } else {
+    themeStylesheet.setAttribute("href", "index-colorful.css")
+  }
+}
+
 // 初始化页面
-function main() {
+function initCards() {
   fillCards()
 
   // 绑定事件
+  // @ts-expect-error
+  document
+    .getElementById("themeToggleBtn")
+    .addEventListener("click", toggleTheme)
+
   // @ts-expect-error
   document.getElementById("refreshBtn").addEventListener("click", async () => {
     showToast("调试信息已刷新！", { type: "success" })
@@ -576,8 +647,13 @@ function main() {
   })
 }
 
-// 页面加载完成后初始化
-window.addEventListener("load", main)
+function main() {
+  initTheme()
+  // 页面加载完成后初始化
+  window.addEventListener("load", initCards)
+}
+
+main()
 
 /**
  * 缓存 navigationTimingEntryPromise，避免重复请求。
